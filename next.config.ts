@@ -22,8 +22,7 @@ const nextConfig: NextConfig = {
   // Lets the Arc Studio preview use the dev server. Dev only: no effect on `next start`.
   allowedDevOrigins: ["*.preview.studio.arc.io"],
   cacheComponents: true,
-  // Keeps the prefetch behavior this app was built with (Next 16.5 default when unset).
-  partialPrefetching: false,
+  partialPrefetching: true,
   experimental: {
     // Next 16.5 type-checks with the tsc CLI, which also checks test files.
     // The compiler API skips *.test.* files, as `next build` did before.
