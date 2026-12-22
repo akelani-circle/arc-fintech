@@ -17,7 +17,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createOnrampServerKit, type OnrampServerKit } from "@circle-fin/onramp-kit/server";
 import { createClient } from "@/lib/supabase/server";
-import { DB_BLOCKCHAIN_TO_ONRAMP_CHAIN } from "@/lib/circle/onramp-chains";
+import {
+  DB_BLOCKCHAIN_TO_ONRAMP_CHAIN,
+  DB_BLOCKCHAIN_TO_ONRAMP_NETWORK,
+} from "@/lib/circle/onramp-chains";
 import { ONRAMP_WIDGET_BASE_URL } from "@/lib/circle/onramp-environment";
 import {
   ONRAMP_API_BASE_URL,
@@ -98,7 +101,8 @@ export async function POST(req: NextRequest) {
     // wallets-api fall back to Ethereum *mainnet* — real fiat settling on a
     // chain this app never reads. Refuse to mint rather than guess.
     const destinationChain = DB_BLOCKCHAIN_TO_ONRAMP_CHAIN[wallet.blockchain];
-    if (!destinationChain) {
+    const network = DB_BLOCKCHAIN_TO_ONRAMP_NETWORK[wallet.blockchain];
+    if (!destinationChain || !network) {
       console.error(
         `No onramp chain mapping for blockchain "${wallet.blockchain}"`
       );
@@ -114,6 +118,8 @@ export async function POST(req: NextRequest) {
       appUserId: user.id, // never trust a client-supplied user id
       destinationAddress: wallet.address,
       destinationChain,
+      // The widget picks its chain from this, not from destinationChain.
+      assets: { chains: [network] },
     });
 
     return NextResponse.json(session, {

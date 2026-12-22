@@ -52,6 +52,22 @@ export const DB_BLOCKCHAIN_TO_ONRAMP_CHAIN: Record<string, string> = {
   "ARC-TESTNET": ONRAMP_CHAIN_IDS.arcTestnet,
 };
 
+/**
+ * DB `wallets.blockchain` value -> the widget's network id, passed as
+ * `assets.chains` so the widget sells on the destination wallet's chain.
+ *
+ * The widget does not pick its chain from `destinationChain`: on the sandbox
+ * widget every value, even an unknown one, offered USDC on Arc. Without this,
+ * a purchase for a Base or Ethereum wallet would arrive on Arc instead. The ids
+ * are the `networkId`s the sandbox widget lists in its token options.
+ */
+export const DB_BLOCKCHAIN_TO_ONRAMP_NETWORK: Record<string, string> = {
+  "ETH-SEPOLIA": "ethereum",
+  "BASE-SEPOLIA": "base",
+  "AVAX-FUJI": "avalanche",
+  "ARC-TESTNET": "arc",
+};
+
 /** Reverse of {@link DB_BLOCKCHAIN_TO_ONRAMP_CHAIN}, for interpreting webhook payloads. */
 export const ONRAMP_CHAIN_TO_DB_BLOCKCHAIN: Record<string, string> = Object.fromEntries(
   Object.entries(DB_BLOCKCHAIN_TO_ONRAMP_CHAIN).map(([dbChain, onrampChain]) => [onrampChain, dbChain])
