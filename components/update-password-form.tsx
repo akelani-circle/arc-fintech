@@ -49,6 +49,20 @@ export function UpdatePasswordForm({
     setError(null);
 
     try {
+      // The local reset email links here with a token (supabase/templates/recovery.html).
+      // It works once, so use it only now: mail scanners open links in advance.
+      const url = new URL(window.location.href);
+      const tokenHash = url.searchParams.get("token_hash");
+      if (tokenHash) {
+        const { error } = await supabase.auth.verifyOtp({
+          type: "recovery",
+          token_hash: tokenHash,
+        });
+        if (error) throw error;
+        // The user is signed in now, so trying again must not send the used token.
+        window.history.replaceState(null, "", url.pathname);
+      }
+
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       // Update this route to redirect to an authenticated route. The user already has an active session.
