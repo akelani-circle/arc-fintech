@@ -19,6 +19,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Lets the Arc Studio preview use the dev server. Dev only: no effect on `next start`.
+  allowedDevOrigins: ["*.preview.studio.arc.io"],
   cacheComponents: true,
 };
 
