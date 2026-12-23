@@ -166,6 +166,8 @@ export async function executeSwap({
     config: {
       apiKey: requireEnv("CIRCLE_API_KEY"),
       slippageBps: SWAP_SLIPPAGE_BPS,
+      // A wallet that has never sent a transaction cannot sign a permit.
+      allowanceStrategy: "approve",
     },
   })
 
