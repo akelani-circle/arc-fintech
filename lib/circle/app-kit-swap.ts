@@ -89,20 +89,6 @@ function withResolvedAddress(
   }) as CircleWalletsAdapter
 }
 
-/**
- * Kit Key for permissioned mode, read from the same `KIT_KEY` env var as
- * `earnConfig()` in `lib/circle/earn-kit.ts`.
- *
- * Unlike EarnKit, Swap has no permissionless fallback: the Stablecoin Service
- * rejects an empty `kitKey` with a fatal INPUT_VALIDATION_FAILED, so leaving
- * `KIT_KEY` unset disables the Swap page entirely. Still returns `undefined`
- * rather than an empty string so the SDK's own error names the missing field.
- */
-function swapConfig(): { kitKey: string } | undefined {
-  const kitKey = process.env.KIT_KEY
-  return kitKey ? { kitKey } : undefined
-}
-
 function fromContext(walletAddress: string) {
   if (!cachedAdapter) {
     cachedAdapter = createAdapter()
@@ -139,7 +125,10 @@ export async function estimateSwap({
     amountIn,
     // Same slippage the execute path will apply, so the quote the user is
     // shown is priced under the same terms the swap actually runs under.
-    config: { ...swapConfig(), slippageBps: SWAP_SLIPPAGE_BPS },
+    config: {
+      apiKey: requireEnv("CIRCLE_API_KEY"),
+      slippageBps: SWAP_SLIPPAGE_BPS,
+    },
   })
 
   const amountOut = result.estimatedOutput.amount
@@ -174,7 +163,12 @@ export async function executeSwap({
     tokenIn,
     tokenOut,
     amountIn,
-    config: { ...swapConfig(), slippageBps: SWAP_SLIPPAGE_BPS },
+    config: {
+      apiKey: requireEnv("CIRCLE_API_KEY"),
+      slippageBps: SWAP_SLIPPAGE_BPS,
+      // A wallet that has never sent a transaction cannot sign a permit.
+      allowanceStrategy: "approve",
+    },
   })
 
   return {

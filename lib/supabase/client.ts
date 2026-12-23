@@ -17,10 +17,21 @@
  */
 
 import { createBrowserClient } from "@supabase/ssr";
+import { authCookieName, browserSupabaseUrl } from "@/lib/supabase/browser-url";
 
 export function createClient() {
+  const serverUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  // Client components also render on the server, where there is no page.
+  const url =
+    typeof window === "undefined"
+      ? serverUrl
+      : browserSupabaseUrl(serverUrl, window.location);
+
   return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    url,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    url === serverUrl
+      ? undefined
+      : { cookieOptions: { name: authCookieName(serverUrl) } },
   );
 }

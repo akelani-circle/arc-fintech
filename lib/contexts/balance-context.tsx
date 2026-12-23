@@ -29,7 +29,6 @@ import {
   ReactNode,
 } from "react"
 import { createClient } from "@/lib/supabase/client"
-import { RealtimeChannel } from "@supabase/supabase-js"
 import {
   ChainBalances,
   EMPTY_CHAIN_BALANCES,
@@ -42,10 +41,7 @@ import {
   fetchGatewayBalance as fetchGatewayBalanceApi,
   fetchWalletBalance as fetchWalletBalanceApi,
 } from "@/lib/balances/fetcher"
-import {
-  ProcessedSet,
-  subscribeBalanceRealtime,
-} from "@/lib/balances/realtime"
+import { ProcessedSet, watchBalances } from "@/lib/balances/realtime"
 
 export type { FullWallet, FullTransaction } from "@/lib/balances/types"
 
@@ -256,9 +252,9 @@ export function BalanceProvider({ children }: { children: ReactNode }) {
   }, [loadWalletBalance, loadEurcWalletBalance])
 
   useEffect(() => {
-    let channel: RealtimeChannel | null = null
-    // `setupData` subscribes only after several awaits. If the effect is torn
-    // down (StrictMode double-mount, Fast Refresh, dep change) before then,
+    let stopWatching: (() => void) | undefined
+    // `setupData` starts watching only after several awaits. If the effect is
+    // torn down (StrictMode double-mount, Fast Refresh, dep change) before then,
     // this flag stops a stale, already-subscribed channel from being leaked —
     // which otherwise trips ".on() after subscribe()" on the re-run.
     let cancelled = false
@@ -320,9 +316,11 @@ export function BalanceProvider({ children }: { children: ReactNode }) {
 
         if (cancelled) return
 
-        channel = subscribeBalanceRealtime({
+        stopWatching = watchBalances({
           supabase,
           userId: user.id,
+          wallets: fullWalletsData,
+          transactions: (txRes.data || []) as FullTransaction[],
           onWalletChange: ({ eventType, newRow, oldId }) => {
             if (eventType === "INSERT" && newRow) {
               // The wallets table allows null address/circle_wallet_id/blockchain
@@ -465,14 +463,6 @@ export function BalanceProvider({ children }: { children: ReactNode }) {
             }
           },
         })
-
-        // Raced past the guard above: the effect was torn down while
-        // `subscribeBalanceRealtime` was in flight. Remove the channel we just
-        // created so the next run starts clean.
-        if (cancelled) {
-          supabase.removeChannel(channel)
-          channel = null
-        }
       } catch (error) {
         console.error("Error setting up balance context:", error)
         setIsLoadingGateway(false)
@@ -485,7 +475,7 @@ export function BalanceProvider({ children }: { children: ReactNode }) {
 
     return () => {
       cancelled = true
-      if (channel) supabase.removeChannel(channel)
+      stopWatching?.()
       if (gatewayDebounceRef.current) clearTimeout(gatewayDebounceRef.current)
       if (walletDebounceRef.current) clearTimeout(walletDebounceRef.current)
     }

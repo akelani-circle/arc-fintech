@@ -24,7 +24,6 @@ import {
   IconLogout,
 } from "@tabler/icons-react"
 import { User } from "@supabase/supabase-js"
-import { useRouter } from "next/navigation"
 
 import {
   Avatar,
@@ -50,7 +49,6 @@ import { createClient } from "@/lib/supabase/client"
 
 export function NavUser() {
   const { isMobile } = useSidebar()
-  const router = useRouter()
   const [user, setUser] = React.useState<User | null>(null)
   const [loading, setLoading] = React.useState(true)
 
@@ -72,8 +70,10 @@ export function NavUser() {
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
-    router.refresh()
-    router.push("/")
+    // Full page load on purpose: a client-side refresh re-prefetches the
+    // protected sidebar links, which the proxy then redirects (console 404s).
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/")
   }
 
   if (loading) {

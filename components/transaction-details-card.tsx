@@ -40,7 +40,8 @@ import {
 } from "@tabler/icons-react"
 import { toast } from "sonner"
 import { getExplorerUrl } from "@/lib/utils/data-formatters"
-import { TransactionDetails, shortenAddress, formatDate, formatAmount } from "@/lib/utils/data-formatters"
+import { TransactionDetails, shortenAddress, formatAmount } from "@/lib/utils/data-formatters"
+import { LocalDate } from "@/components/local-date"
 
 export function TransactionDetailsCard({ transaction }: { transaction: TransactionDetails }) {
   const copyToClipboard = async (text: string, label: string) => {
@@ -250,7 +251,7 @@ export function TransactionDetailsCard({ transaction }: { transaction: Transacti
                 <div>
                   <div className="font-medium">Created</div>
                   <div className="text-sm text-muted-foreground">
-                    {formatDate(transaction.created_at)}
+                    <LocalDate value={transaction.created_at} />
                   </div>
                 </div>
               </div>
@@ -260,7 +261,7 @@ export function TransactionDetailsCard({ transaction }: { transaction: Transacti
                   <div>
                     <div className="font-medium">Updated</div>
                     <div className="text-sm text-muted-foreground">
-                      {formatDate(transaction.updated_at)}
+                      <LocalDate value={transaction.updated_at} />
                     </div>
                   </div>
                 </div>

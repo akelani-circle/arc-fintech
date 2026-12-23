@@ -12,9 +12,9 @@
 
 /**
  * Server-side EarnKit operations. Each function wraps a `@circle-fin/earn-kit`
- * call, threads the optional Kit Key (`earnConfig`) for permissioned mode, and
- * maps the SDK's `Earn*` result types - whose amounts are already decimal
- * strings - into the client-safe shapes in `lib/earn/types`.
+ * call, passes the Circle API key (`earnConfig`), and maps the SDK's `Earn*`
+ * result types - whose amounts are already decimal strings - into the
+ * client-safe shapes in `lib/earn/types`.
  *
  * Read ops (`exploreEarnVaults`, `getEarnVault`) need no wallet. Position and
  * write ops take a Circle wallet address and run through the address-bound

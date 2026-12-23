@@ -15,7 +15,6 @@ import { z } from "zod"
 import { validateQuery } from "@/lib/api/validate"
 import { withAuth } from "@/lib/api/with-auth"
 import { exploreEarnVaults, getEarnError } from "@/lib/circle/earn-ops"
-import { earnConfig } from "@/lib/circle/earn-kit"
 import type { EarnVaultsResponse } from "@/lib/earn/types"
 
 const querySchema = z.object({
@@ -38,7 +37,6 @@ export const GET = withAuth(async (req) => {
     const body: EarnVaultsResponse = {
       vaults,
       pagination,
-      permissioned: earnConfig() !== undefined,
     }
     return NextResponse.json(body)
   } catch (error) {

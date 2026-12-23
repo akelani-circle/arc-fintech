@@ -18,6 +18,7 @@
 
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 
 interface CookieStore {
   getAll: () => Array<{ name: string; value: string }>;
@@ -33,8 +34,11 @@ export async function createClient() {
   let cookieStore: CookieStore;
   try {
     cookieStore = (await cookies()) as unknown as CookieStore;
-  } catch {
-    // Fallback during build where cookies() may reject
+  } catch (error) {
+    // Let Next.js handle its own errors. During prerendering, cookies()
+    // rejects on purpose so the page renders at request time instead.
+    unstable_rethrow(error);
+    // Fallback where cookies() really fails (no request scope)
     cookieStore = {
       getAll: () => [],
       set: () => {}

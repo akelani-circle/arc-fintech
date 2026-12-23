@@ -17,7 +17,8 @@
  */
 
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, unstable_rethrow } from "next/navigation"
+import { connection } from "next/server"
 import React, { Suspense } from "react"
 import { createClient } from "@/lib/supabase/server"
 import { BackButton } from "@/components/back-button"
@@ -117,11 +118,18 @@ export default async function DetailsPage({ params }: { params: Promise<{ type: 
 }
 
 async function AsyncDetailsContent({ params }: { params: Promise<{ type: string; id: string }> }) {
+  // Wait for a real request. The prefetched App Shell can resolve cookies(),
+  // but the Supabase client then calls fetch() and Date.now(), which are not
+  // allowed while prerendering.
+  await connection()
   let data: Awaited<ReturnType<typeof getDetailsData>>
   try {
     const { type, id } = await params
     data = await getDetailsData(type, id)
   } catch (error) {
+    // Rethrow Next.js errors: notFound(), and the params/cookies() rejection
+    // that defers this part to request time while prerendering.
+    unstable_rethrow(error)
     console.error("Error loading details:", error)
     notFound()
   }
