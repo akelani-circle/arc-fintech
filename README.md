@@ -25,7 +25,7 @@ The dashboard is organized into a set of pages, each backed by Circle APIs:
 - **Treasury overview** (`/dashboard`) — Aggregated multi-chain USDC and EURC balances, including a unified cross-chain balance via Circle Gateway.
 - **Wallets** (`/dashboard/wallets`) — Create and manage Developer-Controlled Wallets across supported chains and view per-network USDC/EURC balances.
 - **Add Funds** (available from the dashboard and wallet views) — Buy USDC/EURC with fiat directly into a Developer-Controlled Wallet via Circle's hosted Onramp Kit widget. Sandbox only — see [Environment Variables](#environment-variables).
-- **Swap** (`/dashboard/swap`) — Swap USDC ⇄ EURC on Arc Testnet via App Kit (`kit.swap` / `kit.estimateSwap`). Requires a `KIT_KEY`.
+- **Swap** (`/dashboard/swap`) — Swap USDC ⇄ EURC on Arc Testnet via App Kit (`kit.swap` / `kit.estimateSwap`).
 - **Earn** (`/dashboard/earn`) — Discover USDC vaults on Arc Testnet with EarnKit, deposit, withdraw, and track positions. (Reward accrual is mocked — see [How It Works](#how-it-works).)
 - **Activity** (`/dashboard/activity`) — A unified transaction history spanning transfers, bridges, swaps, and vault operations.
 - **Compliance** (`/dashboard/compliance`) — Screen addresses with Circle's Compliance Engine before initiating transfers.
@@ -36,7 +36,6 @@ The dashboard is organized into a set of pages, each backed by Circle APIs:
 - **Supabase CLI** — Install via `npm install -g supabase` or see [Supabase CLI docs](https://supabase.com/docs/guides/cli/getting-started)
 - **Docker Desktop** (only if using the local Supabase path) — [Install Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - Circle Developer Controlled Wallets **[API key](https://console.circle.com/signin)** and **[Entity Secret](https://developers.circle.com/wallets/dev-controlled/register-entity-secret)**
-- A Circle **Kit Key** — optional for Earn, but **required for Swap** (see [Environment Variables](#environment-variables))
 
 ## Getting Started
 
@@ -139,9 +138,6 @@ SUPABASE_SECRET_KEY=your-secret-key
 CIRCLE_API_KEY=your-circle-api-key
 CIRCLE_ENTITY_SECRET=your-circle-entity-secret
 
-# Circle Kit Key (shared by Earn and Swap; required for Swap)
-KIT_KEY=KIT_KEY:<keyId>:<keySecret>
-
 # Add Funds (Onramp Kit) sandbox endpoints — keep these set, see table below
 ONRAMP_API_BASE_URL=https://api-test.circle.com
 NEXT_PUBLIC_ONRAMP_WIDGET_BASE_URL=https://onramp-sandbox.arc.io
@@ -159,9 +155,8 @@ ARC_TESTNET_RPC_KEY=
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project URL. |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Supabase publishable key. |
 | `SUPABASE_SECRET_KEY` | Server-side | Supabase secret key for admin operations. |
-| `CIRCLE_API_KEY` | Server-side | Circle API key for wallet operations, compliance screening, webhook subscription management, and Add Funds (Onramp Kit). For Add Funds it must be a **sandbox** key (`TEST_API_KEY:...`), since the onramp runs against sandbox. |
+| `CIRCLE_API_KEY` | Server-side | Circle API key for wallet operations, compliance screening, webhook subscription management, Swap, Earn, and Add Funds (Onramp Kit). For Add Funds it must be a **sandbox** key (`TEST_API_KEY:...`), since the onramp runs against sandbox. |
 | `CIRCLE_ENTITY_SECRET` | Server-side | Circle entity secret for signing transactions. |
-| `KIT_KEY` | Server-side | Circle Kit Key, shared by EarnKit and App Kit Swap. **Optional for Earn** — it runs permissionlessly without one. **Required for Swap** — the Stablecoin Service rejects an empty kit key. Setting it also enables integrator attribution and higher rate limits. Must be a **sandbox** key: a key is bound to one environment and the other rejects it. Get a free key from the Circle Console. Format: `KIT_KEY:<keyId>:<keySecret>`. |
 | `ONRAMP_API_BASE_URL` | Server-side | Add Funds sandbox API endpoint (`https://api-test.circle.com`). Unset, empty, or whitespace all mean the kit's production default — real money, on mainnet — so this app refuses to mint an onramp session unless it's set. Must always match `NEXT_PUBLIC_ONRAMP_WIDGET_BASE_URL`'s environment. |
 | `NEXT_PUBLIC_ONRAMP_WIDGET_BASE_URL` | Public | Add Funds sandbox widget origin (`https://onramp-sandbox.arc.io`). Same unset-means-production rule as `ONRAMP_API_BASE_URL`, which it must match. Inlined at build time — restart `npm run dev` after changing it. |
 | `WEBHOOK_ENDPOINT_URL` | Server-side | Public HTTPS URL Circle posts notifications to (e.g. your ngrok tunnel + `/api/circle/webhook`). Used to create/sync the standard and Gateway webhook subscriptions. If unset, falls back to `${NEXT_PUBLIC_APP_URL}/api/circle/webhook` and registration is skipped when neither is set. |

@@ -74,8 +74,6 @@ export interface EarnVaultsResponse {
     totalCount: number
     totalPages: number
   }
-  /** Whether the server is running EarnKit in permissioned (Kit Key) mode. */
-  permissioned: boolean
 }
 
 export type EarnPnl =
